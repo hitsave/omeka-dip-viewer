@@ -233,8 +233,11 @@ body.item.resource.show.omeka-dip-item-layout .omeka-dip-size {
     color: #555;
 }
 
+/* Fixed, like the browser's own modal dialog: anything else puts the open lightbox at the top of
+   the page, and focusing its close button scrolls the page up there. Fixed still anchors the
+   absolutely placed close button. */
 .omeka-dip-gallery-dialog {
-    position: relative;
+    position: fixed;
     max-width: min(96vw, 1200px);
     max-height: 96vh;
     padding: 0;
