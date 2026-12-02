@@ -274,10 +274,14 @@
         document.querySelectorAll('[data-omeka-dip-videos]').forEach(initVideoSection);
     }
 
-    // The package tree plays a video here instead of downloading it.
+    // The package tree plays a video here instead of downloading it. File keys repeat across
+    // packages, so with a media id only that package's videos are searched.
     window.OmekaDipVideos = {
-        play: function (key) {
-            var pick = document.querySelector('.omeka-dip-video-pick[data-dip-video-key="' + CSS.escape(key) + '"]');
+        play: function (key, mediaId) {
+            var scope = mediaId
+                ? '.omeka-dip-package[data-dip-media="' + CSS.escape(String(mediaId)) + '"] '
+                : '';
+            var pick = document.querySelector(scope + '.omeka-dip-video-pick[data-dip-video-key="' + CSS.escape(key) + '"]');
             if (!pick) {
                 return false;
             }

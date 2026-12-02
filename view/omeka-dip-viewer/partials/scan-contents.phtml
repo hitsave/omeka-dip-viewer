@@ -17,7 +17,7 @@ $formatSize = static function (int $bytes): string {
     return number_format($bytes) . ' B';
 };
 ?>
-<aside class="omeka-dip-package__contents omeka-dip-scan-contents" aria-label="<?= $escape($translate('Scans')) ?>">
+<aside class="omeka-dip-package__contents omeka-dip-scan-contents" aria-label="<?= $escape($translate('Scans')) ?>" data-dip-media="<?= (int) ($mediaId ?? 0) ?>">
     <h4><?= $escape($translate('Scans')) ?></h4>
     <ul class="omeka-dip-file-list">
         <?php foreach ($scanFiles as $scan): ?>

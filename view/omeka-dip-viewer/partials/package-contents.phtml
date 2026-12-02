@@ -85,7 +85,7 @@ $renderTree = function (array $node, int $depth = 0) use (&$renderTree, $escape,
     echo '</ul>';
 };
 ?>
-<aside class="omeka-dip-package__contents" aria-label="<?= $escape($translate('Package contents')) ?>">
+<aside class="omeka-dip-package__contents" aria-label="<?= $escape($translate('Package contents')) ?>" data-dip-media="<?= (int) $mediaId ?>">
     <h4><?= $escape($translate('Package contents')) ?></h4>
 <?php if ($tree && (!empty($tree['children']) || !empty($tree['files']))): ?>
     <?php if ($hasFolders): ?>

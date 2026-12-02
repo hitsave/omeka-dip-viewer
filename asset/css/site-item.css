@@ -591,3 +591,13 @@ html[data-hitsave-theme="dark"] #content .omeka-dip-gallery-dialog .omeka-dip-ga
     border-color: currentColor;
 }
 
+
+/* Items with several press packages: one heading per package tree in the right column. */
+body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title {
+    font-size: 1rem;
+    margin: 1.25rem 0 0.25rem;
+    overflow-wrap: anywhere;
+}
+body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title:first-child {
+    margin-top: 0;
+}
