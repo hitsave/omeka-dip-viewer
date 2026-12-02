@@ -97,17 +97,26 @@ class DipBrowsePreviewService
                 return $media;
             }
         }
+        // An item can hold several press packages: prefer the primary media, then the first
+        // package whose bag can be located, so one missing bag doesn't hide the item's preview.
         $primary = $item->primaryMedia();
-        if ($primary && DipPackageMedia::isDipPackage($primary->renderer())) {
+        if ($primary && DipPackageMedia::isDipPackage($primary->renderer())
+            && $this->indexService->packageIsAvailable($primary)
+        ) {
             return $primary;
         }
+        $first = null;
         foreach ($item->media() as $media) {
-            if (DipPackageMedia::isDipPackage($media->renderer())) {
+            if (!DipPackageMedia::isDipPackage($media->renderer())) {
+                continue;
+            }
+            if ($this->indexService->packageIsAvailable($media)) {
                 return $media;
             }
+            $first ??= $media;
         }
 
-        return null;
+        return $first;
     }
 
     /** Disc contents package of a data-disc dump (archiver build_disc_contents_bag.py). */

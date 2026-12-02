@@ -672,9 +672,21 @@
         embeds.appendChild(section);
     }
 
+    // Galleries of one package (data-dip-media), or every gallery when no package is named.
+    // File keys (f0, f1, ...) repeat across packages, so an item with several packages must
+    // look only in the package the clicked tree belongs to.
+    function packageScope(mediaId, selector) {
+        if (!mediaId) {
+            return document.querySelectorAll(selector);
+        }
+        return document.querySelectorAll(
+            '.omeka-dip-package[data-dip-media="' + CSS.escape(String(mediaId)) + '"] ' + selector
+        );
+    }
+
     // Open an image in its gallery's lightbox (the package tree uses this instead of downloading).
-    function openGalleryKey(key) {
-        var roots = document.querySelectorAll('.omeka-dip-gallery');
+    function openGalleryKey(key, mediaId) {
+        var roots = packageScope(mediaId, '.omeka-dip-gallery');
         for (var i = 0; i < roots.length; i++) {
             var root = roots[i];
             var entries = getGalleryIndex(root);
@@ -715,11 +727,14 @@
             }
             var kind = link.getAttribute('data-dip-open');
             var key = link.getAttribute('data-dip-key') || '';
+            // The tree may have moved to the sidebar: its data-dip-media names its package.
+            var holder = link.closest('[data-dip-media]');
+            var mediaId = holder ? holder.getAttribute('data-dip-media') : '';
             var opened = false;
             if (kind === 'image') {
-                opened = openGalleryKey(key);
+                opened = openGalleryKey(key, mediaId);
             } else if (kind === 'video' && window.OmekaDipVideos) {
-                opened = window.OmekaDipVideos.play(key);
+                opened = window.OmekaDipVideos.play(key, mediaId);
             }
             if (opened) {
                 event.preventDefault();
