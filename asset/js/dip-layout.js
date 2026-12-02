@@ -1,9 +1,8 @@
 /**
  * Move DIP package file trees into the theme right column beside item metadata.
  *
- * An item can hold several press packages (bags from more than one folder): each one's tree
- * goes into the column under a "Package 1 of 2", "Package 2 of 2" heading. A dump's disc contents keep
- * their tree beside their own gallery, as before.
+ * Only the first tree moves: a dump's disc contents keep their tree beside their own gallery, and
+ * an item with several press packages keeps each tree inside its "Package N of M" section.
  */
 (function () {
     'use strict';
@@ -14,6 +13,12 @@
 
     var stack = document.querySelector('.stack');
     if (!stack) {
+        return;
+    }
+
+    // Several press packages: each tree stays in its own package section, beside that package's
+    // images and documents (site-item.css), instead of all trees stacking up in the column.
+    if (stack.querySelector('.omeka-dip-package--numbered')) {
         return;
     }
 
@@ -35,33 +40,8 @@
         grid.appendChild(pane);
     }
 
-    var trees = [contents];
-    stack.querySelectorAll('.omeka-dip-package__contents').forEach(function (tree) {
-        var pkg = tree.closest('.omeka-dip-package');
-        if (tree !== contents && pkg && pkg.getAttribute('data-dip-kind') === 'package') {
-            trees.push(tree);
-        }
-    });
-
     pane.classList.add('omeka-dip-package-pane');
     pane.innerHTML = '';
-    trees.forEach(function (tree, i) {
-        if (trees.length > 1) {
-            // Same "Package N of M" as the package's heading in the main column (media-render.phtml),
-            // linked both ways: heading "File list" -> this title, this title -> the heading.
-            var pkg = tree.closest('.omeka-dip-package');
-            var number = (pkg && pkg.getAttribute('data-dip-package-number')) || String(i + 1);
-            var count = (pkg && pkg.getAttribute('data-dip-package-count')) || String(trees.length);
-            var title = document.createElement('h3');
-            title.className = 'omeka-dip-package-pane__title';
-            title.id = 'dip-package-' + number + '-contents';
-            var link = document.createElement('a');
-            link.href = '#dip-package-' + number;
-            link.textContent = 'Package ' + number + ' of ' + count;
-            title.appendChild(link);
-            pane.appendChild(title);
-        }
-        pane.appendChild(tree);
-    });
+    pane.appendChild(contents);
     document.body.classList.add('omeka-dip-item-layout');
 })();

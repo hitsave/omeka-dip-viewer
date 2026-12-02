@@ -591,19 +591,9 @@ html[data-hitsave-theme="dark"] #content .omeka-dip-gallery-dialog .omeka-dip-ga
     border-color: currentColor;
 }
 
-
-/* Items with several press packages: one heading per package tree in the right column. */
-body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title {
-    font-size: 1rem;
-    margin: 1.25rem 0 0.25rem;
-    overflow-wrap: anywhere;
-}
-body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title:first-child {
-    margin-top: 0;
-}
-
-/* Items with several press packages: a "Package N of M" heading and one line of facts above each
-   package's images, videos and documents, and a note under the title (media-list.phtml). */
+/* Items with several press packages (media-list.phtml, media-render.phtml): a note under the
+   title, then one section per package with a "Package N of M" heading and a line of facts, its
+   images, videos and documents on the left and its own file list on the right. */
 .omeka-dip-package-summary p {
     margin: 0 0 1.5rem;
     padding: 0.6rem 0.9rem;
@@ -611,6 +601,10 @@ body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title:fir
     opacity: 0.9;
 }
 .omeka-dip-package--numbered {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(22rem, 34%);
+    column-gap: 1.75rem;
+    align-items: start;
     margin-top: 2.5rem;
     padding-top: 1rem;
     border-top: 1px solid rgba(128, 128, 128, 0.45);
@@ -619,8 +613,24 @@ body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title:fir
 .omeka-dip-package-summary + .omeka-dip-package--numbered {
     margin-top: 0;
 }
-.omeka-dip-package__header {
+.omeka-dip-package--numbered > .omeka-dip-package__header {
+    grid-column: 1 / -1;
     margin-bottom: 1rem;
+}
+.omeka-dip-package--numbered > .omeka-dip-package__media {
+    grid-column: 1;
+    min-width: 0;
+}
+.omeka-dip-package--numbered > .omeka-dip-package__contents {
+    grid-column: 2;
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+    padding-left: 1rem;
+    border-left: 1px solid rgba(128, 128, 128, 0.45);
+    line-height: 1.35;
+    scroll-margin-top: 1rem;
 }
 #content .omeka-dip-package__heading {
     font-size: 2rem;
@@ -637,14 +647,50 @@ body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title:fir
     opacity: 0.8;
     overflow-wrap: anywhere;
 }
-.omeka-dip-package-pane__title {
-    scroll-margin-top: 1rem;
+/* The file list's own styles, as in the right column of single-package items. The theme sets
+   font-size: inherit on the tree's own classes (hitsave-theme-modes.css), so the size goes on the
+   tree root, which it leaves alone; the pane gets its small size from the theme's sidebar. */
+.omeka-dip-package--numbered .omeka-dip-tree-root,
+.omeka-dip-package--numbered .omeka-dip-tree-toggles {
+    font-size: 0.88rem;
 }
-body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title a {
-    color: inherit;
-    text-decoration: none;
+/* On wide screens the file list is already beside the package; the link matters on phones. */
+@media screen and (min-width: 1024px) {
+    .omeka-dip-package__contents-link {
+        display: none;
+    }
 }
-body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title a:hover,
-body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title a:focus-visible {
-    text-decoration: underline;
+.omeka-dip-package--numbered .omeka-dip-package__contents h4 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+}
+.omeka-dip-package--numbered .omeka-dip-tree,
+.omeka-dip-package--numbered .omeka-dip-file-list {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+.omeka-dip-package--numbered .omeka-dip-folder-name {
+    font-weight: 600;
+}
+.omeka-dip-package--numbered .omeka-dip-file,
+.omeka-dip-package--numbered .omeka-dip-folder-name {
+    overflow-wrap: anywhere;
+}
+.omeka-dip-package--numbered .omeka-dip-size {
+    white-space: nowrap;
+}
+@media screen and (max-width: 1023px) {
+    .omeka-dip-package--numbered {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .omeka-dip-package--numbered > .omeka-dip-package__contents {
+        grid-column: 1;
+        position: static;
+        max-height: none;
+        overflow: visible;
+        margin-top: 1rem;
+        padding: 1rem 0 0;
+        border-left: none;
+        border-top: 1px solid rgba(128, 128, 128, 0.45);
+    }
 }

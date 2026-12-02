@@ -26,7 +26,7 @@ $siteSlug = $siteSlug ?? null;
 ?>
             <?= $escape(implode(' · ', $facts)) ?>
             <?php if (!empty($showPackageContents)): ?>
-            · <a class="omeka-dip-package__contents-link" href="#dip-package-<?= (int) $header['number'] ?>-contents"><?= $escape($translate('File list')) ?></a>
+            <span class="omeka-dip-package__contents-link">· <a href="#dip-package-<?= (int) $header['number'] ?>-contents"><?= $escape($translate('File list')) ?></a></span>
             <?php endif; ?>
         </p>
     </header>
@@ -96,6 +96,7 @@ $siteSlug = $siteSlug ?? null;
         'openInViewer' => $openInViewer ?? [],
         'itemId' => $itemId,
         'siteSlug' => $siteSlug,
+        'contentsId' => $header ? 'dip-package-' . (int) $header['number'] . '-contents' : null,
     ]) ?>
 <?php endif; ?>
 </div>
