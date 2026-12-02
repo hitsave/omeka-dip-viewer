@@ -601,3 +601,50 @@ body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title {
 body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title:first-child {
     margin-top: 0;
 }
+
+/* Items with several press packages: a "Package N of M" heading and one line of facts above each
+   package's images, videos and documents, and a note under the title (media-list.phtml). */
+.omeka-dip-package-summary p {
+    margin: 0 0 1.5rem;
+    padding: 0.6rem 0.9rem;
+    border-left: 3px solid currentColor;
+    opacity: 0.9;
+}
+.omeka-dip-package--numbered {
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.45);
+    scroll-margin-top: 1rem;
+}
+.omeka-dip-package-summary + .omeka-dip-package--numbered {
+    margin-top: 0;
+}
+.omeka-dip-package__header {
+    margin-bottom: 1rem;
+}
+#content .omeka-dip-package__heading {
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+}
+/* Images, Video, Documents inside a numbered package sit one level below its heading. */
+#content .omeka-dip-package--numbered .omeka-dip-package__media h4 {
+    font-size: 1.25rem;
+}
+.omeka-dip-package__facts {
+    margin: 0;
+    font-size: 0.95rem;
+    opacity: 0.8;
+    overflow-wrap: anywhere;
+}
+.omeka-dip-package-pane__title {
+    scroll-margin-top: 1rem;
+}
+body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title a {
+    color: inherit;
+    text-decoration: none;
+}
+body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title a:hover,
+body.item.resource.show.omeka-dip-item-layout .omeka-dip-package-pane__title a:focus-visible {
+    text-decoration: underline;
+}

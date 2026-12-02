@@ -5,7 +5,32 @@ $mediaId = $media->id();
 $itemId = (int) $media->item()->id();
 $siteSlug = $siteSlug ?? null;
 ?>
-<div class="omeka-dip-package" data-dip-kind="<?= $escape($packageKind ?? 'package') ?>" data-dip-media="<?= (int) $mediaId ?>">
+<?php $header = $packageHeader ?? null; ?>
+<div class="omeka-dip-package<?= $header ? ' omeka-dip-package--numbered' : '' ?>" data-dip-kind="<?= $escape($packageKind ?? 'package') ?>" data-dip-media="<?= (int) $mediaId ?>"<?php if ($header): ?> id="dip-package-<?= (int) $header['number'] ?>" data-dip-package-number="<?= (int) $header['number'] ?>" data-dip-package-count="<?= (int) $header['count'] ?>"<?php endif; ?>>
+<?php if ($header): ?>
+    <header class="omeka-dip-package__header">
+        <h3 class="omeka-dip-package__heading"><?= $escape(sprintf($translate('Package %1$d of %2$d'), $header['number'], $header['count'])) ?></h3>
+        <p class="omeka-dip-package__facts">
+<?php
+    $facts = [];
+    if ($header['folder'] !== null) {
+        $facts[] = sprintf($translate('Folder “%s”'), $header['folder']);
+    }
+    if ($header['added'] !== null) {
+        $facts[] = sprintf($translate('added %s'), $header['added']);
+    }
+    $facts[] = sprintf($translate($header['files'] === 1 ? '%s file' : '%s files'), number_format($header['files']));
+    if ($header['bytes'] > 0) {
+        $facts[] = \OmekaDipViewer\Media\PackageSections::formatBytes($header['bytes']);
+    }
+?>
+            <?= $escape(implode(' · ', $facts)) ?>
+            <?php if (!empty($showPackageContents)): ?>
+            · <a class="omeka-dip-package__contents-link" href="#dip-package-<?= (int) $header['number'] ?>-contents"><?= $escape($translate('File list')) ?></a>
+            <?php endif; ?>
+        </p>
+    </header>
+<?php endif; ?>
     <div class="omeka-dip-package__media">
 <?php if (!empty($galleryFiles)): ?>
     <?= $this->partial('omeka-dip-viewer/partials/gallery', [

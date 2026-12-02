@@ -2,7 +2,7 @@
  * Move DIP package file trees into the theme right column beside item metadata.
  *
  * An item can hold several press packages (bags from more than one folder): each one's tree
- * goes into the column under a "Package 1", "Package 2" heading. A dump's disc contents keep
+ * goes into the column under a "Package 1 of 2", "Package 2 of 2" heading. A dump's disc contents keep
  * their tree beside their own gallery, as before.
  */
 (function () {
@@ -47,10 +47,18 @@
     pane.innerHTML = '';
     trees.forEach(function (tree, i) {
         if (trees.length > 1) {
+            // Same "Package N of M" as the package's heading in the main column (media-render.phtml),
+            // linked both ways: heading "File list" -> this title, this title -> the heading.
+            var pkg = tree.closest('.omeka-dip-package');
+            var number = (pkg && pkg.getAttribute('data-dip-package-number')) || String(i + 1);
+            var count = (pkg && pkg.getAttribute('data-dip-package-count')) || String(trees.length);
             var title = document.createElement('h3');
             title.className = 'omeka-dip-package-pane__title';
-            // The tree's own top folder, right below, tells the packages apart.
-            title.textContent = 'Package ' + (i + 1);
+            title.id = 'dip-package-' + number + '-contents';
+            var link = document.createElement('a');
+            link.href = '#dip-package-' + number;
+            link.textContent = 'Package ' + number + ' of ' + count;
+            title.appendChild(link);
             pane.appendChild(title);
         }
         pane.appendChild(tree);
