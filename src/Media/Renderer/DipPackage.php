@@ -1,6 +1,7 @@
 <?php
 namespace OmekaDipViewer\Media\Renderer;
 
+use OmekaDipViewer\Media\DipPackageMedia;
 use OmekaDipViewer\Media\PackageSections;
 use OmekaDipViewer\Service\DipBrowsePreviewService;
 use OmekaDipViewer\Service\DipCatalogPolicy;
@@ -163,20 +164,32 @@ class DipPackage implements RendererInterface
             'dipSizeBytes' => (int) ($data['dip_size_bytes'] ?? 0),
             'thresholdBytes' => (int) ($data['large_package_threshold_bytes'] ?? 0),
             'siteSlug' => $siteSlug,
-            'packageHeader' => $this->packageHeader($media, $index, $options, $preservationDump),
+            'packageHeader' => $this->packageHeader($media, $index, $preservationDump),
         ]);
     }
 
     /**
-     * "Package N of M" heading facts, for items with several press packages (see media-list.phtml).
+     * "Package N of M" heading facts, for items with several press packages. Worked out from the
+     * item's own packages, so it holds wherever the theme renders them (mediaEmbeds on prod,
+     * mediaList on the test site).
      *
      * @return array{number: int, count: int, folder: ?string, added: ?string, files: int, bytes: int}|null
      */
-    private function packageHeader(MediaRepresentation $media, array $index, array $options, bool $preservationDump): ?array
+    private function packageHeader(MediaRepresentation $media, array $index, bool $preservationDump): ?array
     {
-        $number = (int) ($options['omeka_dip_package_number'] ?? 0);
-        $count = (int) ($options['omeka_dip_package_count'] ?? 0);
-        if ($preservationDump || $number < 1 || $count < 2) {
+        if ($preservationDump) {
+            return null;
+        }
+        $kinds = [];
+        foreach ($media->item()->media() as $sibling) {
+            if (DipPackageMedia::isDipPackage($sibling->renderer())) {
+                $kinds[(int) $sibling->id()] = DipBrowsePreviewService::packageKind($sibling->mediaData() ?: []);
+            }
+        }
+        $numbers = PackageSections::numberPackages($kinds);
+        $number = $numbers[(int) $media->id()] ?? 0;
+        $count = count($numbers);
+        if ($number < 1) {
             return null;
         }
         $created = $media->created();
