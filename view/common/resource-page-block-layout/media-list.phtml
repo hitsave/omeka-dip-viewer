@@ -19,14 +19,13 @@ if ($dipMedia && $omekaDipMediaListPass > 1) {
     $dipMedia = [];
 }
 
-// Several press packages: number them oldest first and show them in that order.
+// Several press packages: show them oldest first. Each package renders its own "Package N of M"
+// heading (and Package 1 the note above them), so mediaEmbeds layouts get the same headings.
 $kinds = [];
 foreach ($dipMedia as $media) {
     $kinds[(int) $media->id()] = DipBrowsePreviewService::packageKind($media->mediaData() ?: []);
 }
-$packageNumbers = PackageSections::numberPackages($kinds);
-$dipMedia = PackageSections::orderMedia($dipMedia, $packageNumbers);
-$packageCount = count($packageNumbers);
+$dipMedia = PackageSections::orderMedia($dipMedia, PackageSections::numberPackages($kinds));
 ?>
 <?php if ($dipMedia): ?>
 <div class="omeka-dip-resource-media-list">
@@ -36,27 +35,8 @@ $packageCount = count($packageNumbers);
         $dipRenderOptions['omeka_dip_site_slug'] = (string) $this->site->slug();
     }
     ?>
-    <?php if ($packageCount > 1): ?>
-    <nav class="omeka-dip-package-summary" aria-label="<?php echo $this->escapeHtml($this->translate('Packages')); ?>">
-        <p>
-            <?php echo $this->escapeHtml(sprintf($this->translate('This item holds %d press packages, received separately. Each keeps its own files.'), $packageCount)); ?>
-            <?php echo $this->escapeHtml($this->translate('Jump to:')); ?>
-            <?php for ($n = 1; $n <= $packageCount; $n++): ?>
-            <a href="#dip-package-<?php echo $n; ?>"><?php echo $this->escapeHtml(sprintf($this->translate('Package %d'), $n)); ?></a><?php echo $n < $packageCount ? ' ·' : ''; ?>
-            <?php endfor; ?>
-        </p>
-    </nav>
-    <?php endif; ?>
     <?php foreach ($dipMedia as $media): ?>
-        <?php
-        $options = $dipRenderOptions;
-        $id = (int) $media->id();
-        if (isset($packageNumbers[$id])) {
-            $options['omeka_dip_package_number'] = $packageNumbers[$id];
-            $options['omeka_dip_package_count'] = $packageCount;
-        }
-        echo $media->render($options);
-        ?>
+        <?php echo $media->render($dipRenderOptions); ?>
     <?php endforeach; ?>
 </div>
 <?php endif; ?>

@@ -18,7 +18,14 @@
 
     // Several press packages: each tree stays in its own package section, beside that package's
     // images and documents (site-item.css), instead of all trees stacking up in the column.
-    if (stack.querySelector('.omeka-dip-package--numbered')) {
+    var numbered = Array.prototype.slice.call(stack.querySelectorAll('.omeka-dip-package--numbered'));
+    if (numbered.length) {
+        orderPackages(numbered);
+        // The theme's default item page has no right column, only a 2/3-wide main column: give
+        // the package sections (files left, file list right) the full width.
+        if (!stack.querySelector('.right-sidebar')) {
+            document.body.classList.add('omeka-dip-packages-wide');
+        }
         return;
     }
 
@@ -44,4 +51,39 @@
     pane.innerHTML = '';
     pane.appendChild(contents);
     document.body.classList.add('omeka-dip-item-layout');
+
+    /**
+     * Show numbered packages oldest first (Package 1, 2, ...). The theme's mediaEmbeds block
+     * renders them in Omeka's stored media order, which can list a newer package first. The note
+     * about the packages goes above Package 1.
+     */
+    function orderPackages(packages) {
+        // mediaEmbeds wraps each media in div.media-render; move the wrapper, not just the package.
+        var unit = function (pkg) {
+            var up = pkg.parentNode;
+            return up && up.classList && up.classList.contains('media-render') ? up : pkg;
+        };
+        var parent = unit(packages[0]).parentNode;
+        var sameParent = packages.every(function (pkg) {
+            return unit(pkg).parentNode === parent;
+        });
+        var number = function (pkg) {
+            return parseInt(pkg.getAttribute('data-dip-package-number') || '0', 10);
+        };
+        var sorted = packages.slice().sort(function (a, b) {
+            return number(a) - number(b);
+        });
+        if (sameParent) {
+            var marker = document.createComment('dip-packages');
+            parent.insertBefore(marker, unit(packages[0]));
+            sorted.forEach(function (pkg) {
+                parent.insertBefore(unit(pkg), marker);
+            });
+            parent.removeChild(marker);
+        }
+        var summary = stack.querySelector('.omeka-dip-package-summary');
+        if (summary && sorted[0].parentNode) {
+            sorted[0].parentNode.insertBefore(summary, sorted[0]);
+        }
+    }
 })();

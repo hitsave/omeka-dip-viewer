@@ -6,6 +6,17 @@ $itemId = (int) $media->item()->id();
 $siteSlug = $siteSlug ?? null;
 ?>
 <?php $header = $packageHeader ?? null; ?>
+<?php if ($header && $header['number'] === 1): ?>
+<nav class="omeka-dip-package-summary" aria-label="<?= $escape($translate('Packages')) ?>">
+    <p>
+        <?= $escape(sprintf($translate('This item holds %d press packages, received separately. Each keeps its own files.'), $header['count'])) ?>
+        <?= $escape($translate('Jump to:')) ?>
+        <?php for ($n = 1; $n <= $header['count']; $n++): ?>
+        <a href="#dip-package-<?= $n ?>"><?= $escape(sprintf($translate('Package %d'), $n)) ?></a><?= $n < $header['count'] ? ' ·' : '' ?>
+        <?php endfor; ?>
+    </p>
+</nav>
+<?php endif; ?>
 <div class="omeka-dip-package<?= $header ? ' omeka-dip-package--numbered' : '' ?>" data-dip-kind="<?= $escape($packageKind ?? 'package') ?>" data-dip-media="<?= (int) $mediaId ?>"<?php if ($header): ?> id="dip-package-<?= (int) $header['number'] ?>" data-dip-package-number="<?= (int) $header['number'] ?>" data-dip-package-count="<?= (int) $header['count'] ?>"<?php endif; ?>>
 <?php if ($header): ?>
     <header class="omeka-dip-package__header">

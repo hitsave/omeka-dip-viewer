@@ -705,3 +705,9 @@ html[data-hitsave-theme="dark"] #content .omeka-dip-gallery-dialog .omeka-dip-ga
         border-top: 1px solid rgba(128, 128, 128, 0.45);
     }
 }
+/* Set by dip-layout.js on items with several packages when the theme has no right column. */
+body.item.resource.show.omeka-dip-packages-wide .stack > .grid-x > .main-with-sidebar {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+}
