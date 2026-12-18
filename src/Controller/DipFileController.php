@@ -6,6 +6,7 @@ use OmekaDipViewer\Service\DipCatalogPolicy;
 use OmekaDipViewer\Service\DipIndexService;
 use OmekaDipViewer\Service\DipPreviewCache;
 use OmekaDipViewer\Service\DipS3ObjectStore;
+use Laminas\Http\Response\Stream as StreamResponse;
 use Laminas\Mvc\Controller\AbstractActionController;
 
 class DipFileController extends AbstractActionController
@@ -246,46 +247,44 @@ class DipFileController extends AbstractActionController
             return $this->getResponse()->setStatusCode(404);
         }
 
-        $response = $this->getResponse();
-        $response->getHeaders()
-            ->addHeaderLine('Content-Type', $mime)
-            ->addHeaderLine('Accept-Ranges', 'bytes')
-            ->addHeaderLine('Cache-Control', 'public, max-age=86400, immutable')
-            ->addHeaderLine('Content-Disposition', 'inline; filename="' . addslashes($label) . '"');
-
+        $start = null;
+        $end = null;
         $rangeHeader = $this->getRequest()->getHeader('Range');
         $rangeValue = $rangeHeader ? $rangeHeader->getFieldValue() : '';
         if ($rangeValue !== '' && preg_match('/bytes=(\d+)-(\d*)/', $rangeValue, $matches)) {
             $start = (int) $matches[1];
             $end = $matches[2] === '' ? $size - 1 : min((int) $matches[2], $size - 1);
             if ($start > $end || $start >= $size) {
+                $response = $this->getResponse();
                 $response->setStatusCode(416);
                 $response->getHeaders()->addHeaderLine('Content-Range', 'bytes */' . $size);
 
                 return $response;
             }
-            try {
-                $part = $s3->getObjectRange($prefix, $innerPath, $start, $end, $bucket);
-            } catch (\Throwable $e) {
-                return $this->getResponse()->setStatusCode(404);
-            }
-            $length = $end - $start + 1;
-            $response->setStatusCode(206);
-            $response->getHeaders()
-                ->addHeaderLine('Content-Range', "bytes $start-$end/$size")
-                ->addHeaderLine('Content-Length', (string) $length);
-            $response->setContent($part['body']);
-
-            return $response;
         }
 
+        // Stream from S3 instead of building the body in memory: files can be far larger than
+        // PHP's memory limit (a 128 MB press kit PDF returned 500).
         try {
-            $object = $s3->getObjectRange($prefix, $innerPath, null, null, $bucket);
+            $stream = $s3->openObjectStream($prefix, $innerPath, $start, $end, $bucket);
         } catch (\Throwable $e) {
             return $this->getResponse()->setStatusCode(404);
         }
-        $response->getHeaders()->addHeaderLine('Content-Length', (string) $size);
-        $response->setContent($object['body']);
+        $length = $start === null ? $size : $end - $start + 1;
+        $response = new StreamResponse();
+        $response->setStream($stream);
+        $response->setContentLength($length);
+        $response->setCleanup(true);
+        $response->getHeaders()
+            ->addHeaderLine('Content-Type', $mime)
+            ->addHeaderLine('Accept-Ranges', 'bytes')
+            ->addHeaderLine('Cache-Control', 'public, max-age=86400, immutable')
+            ->addHeaderLine('Content-Disposition', 'inline; filename="' . addslashes($label) . '"')
+            ->addHeaderLine('Content-Length', (string) $length);
+        if ($start !== null) {
+            $response->setStatusCode(206);
+            $response->getHeaders()->addHeaderLine('Content-Range', "bytes $start-$end/$size");
+        }
 
         return $response;
     }
