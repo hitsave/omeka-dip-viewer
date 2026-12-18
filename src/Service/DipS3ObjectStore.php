@@ -72,6 +72,35 @@ class DipS3ObjectStore
         ];
     }
 
+    /**
+     * The object (or bytes start..end) as a PHP stream read straight from S3, for files too big to
+     * hold in memory: a 128 MB PDF exceeded PHP's memory limit through getObjectRange.
+     *
+     * @return resource
+     */
+    public function openObjectStream(
+        string $packagePrefix,
+        string $innerPath,
+        ?int $start = null,
+        ?int $end = null,
+        ?string $bucket = null
+    ) {
+        $args = [
+            'Bucket' => $this->resolveBucket($bucket),
+            'Key' => $this->objectKey($packagePrefix, $innerPath),
+            '@http' => ['stream' => true],
+        ];
+        if ($start !== null && $end !== null) {
+            $args['Range'] = sprintf('bytes=%d-%d', $start, $end);
+        }
+        $body = $this->client()->getObject($args)['Body'] ?? null;
+        if ($body === null) {
+            throw new \RuntimeException('Empty S3 object body.');
+        }
+
+        return \GuzzleHttp\Psr7\StreamWrapper::getResource($body);
+    }
+
     public function headContentLength(string $packagePrefix, string $innerPath, ?string $bucket = null): int
     {
         $result = $this->client()->headObject([
