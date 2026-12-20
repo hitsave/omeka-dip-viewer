@@ -455,6 +455,10 @@ html[data-hitsave-theme="dark"] #content .omeka-dip-gallery-dialog .omeka-dip-ga
 /* Documents: first-page thumbnails that open the PDF. */
 .omeka-dip-documents {
     margin-top: 1.5rem;
+    /* A line under the cards: without it their labels sit right on the Title row below. */
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--hs-content-muted, #888);
 }
 
 .omeka-dip-documents__grid {
