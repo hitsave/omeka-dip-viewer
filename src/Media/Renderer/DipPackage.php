@@ -165,7 +165,30 @@ class DipPackage implements RendererInterface
             'thresholdBytes' => (int) ($data['large_package_threshold_bytes'] ?? 0),
             'siteSlug' => $siteSlug,
             'packageHeader' => $this->packageHeader($media, $index, $preservationDump),
+            'packageCredit' => self::creditLine(array_map(
+                'strval',
+                $media->value('dcterms:contributor', ['all' => true]) ?: []
+            )),
         ]);
+    }
+
+    /**
+     * The package's credit line, from its media's dcterms:contributor values: who made or supplied
+     * this package's files (for example the Flickr account the photos came from). Omeka leaves out
+     * private values for visitors. Null when there is nothing to show.
+     *
+     * @param list<string> $names
+     */
+    public static function creditLine(array $names): ?string
+    {
+        $seen = [];
+        foreach ($names as $name) {
+            $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+            if ($name !== '' && !in_array($name, $seen, true)) {
+                $seen[] = $name;
+            }
+        }
+        return $seen === [] ? null : implode('; ', $seen);
     }
 
     /**

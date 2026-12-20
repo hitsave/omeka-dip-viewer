@@ -42,6 +42,9 @@ $siteSlug = $siteSlug ?? null;
         </p>
     </header>
 <?php endif; ?>
+<?php if (!empty($packageCredit)): ?>
+    <p class="omeka-dip-package__credit"><?= $escape(sprintf($translate('Contributor: %s'), $packageCredit)) ?></p>
+<?php endif; ?>
     <div class="omeka-dip-package__media">
 <?php if (!empty($galleryFiles)): ?>
     <?= $this->partial('omeka-dip-viewer/partials/gallery', [
